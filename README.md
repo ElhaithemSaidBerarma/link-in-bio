@@ -10,7 +10,7 @@ Build a link-in-bio page, pick one of 8 themes and share it as a single link or 
 
 - **Editor**: avatar (initials, emoji or photo), name, location and bio (160 characters).
 - **Links**: emoji, title and URL for each; drag to reorder, or use the up/down buttons from the keyboard; show/hide toggle; delete.
-- **Social icons**: 13 networks plus email and website. The icons are simple generic glyphs, not trademarked logos.
+- **Social icons**: 11 networks plus email and website. The icons are simple generic glyphs, not trademarked logos.
 - **8 themes**: Sable, Nuit, Menthe, Grenade, Brutal, Aurore, Papier, Zellige.
 - **Live phone preview**: updates as you type (mobile has Edit/Preview tabs).
 - **Publish**: generates a shareable URL with the whole profile compressed (lz-string) into the hash. Opening it shows only the public page, with no editor.
