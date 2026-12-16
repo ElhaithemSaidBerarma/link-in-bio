@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import QRCode from 'qrcode'
 import { shareUrl } from '../lib/codec'
 import type { Profile } from '../lib/types'
@@ -10,7 +10,7 @@ const QR_MAX = 2900 // bytes a version-40 QR code holds at the lowest error corr
 export function PublishDialog({ open, onClose, profile }: { open: boolean; onClose: () => void; profile: Profile }) {
   const toast = useToast()
   const url = useMemo(() => (open ? shareUrl(profile) : ''), [open, profile])
-  const canvas = useRef<HTMLCanvasElement>(null)
+  const [qr, setQr] = useState('')
   const [qrOk, setQrOk] = useState(true)
   const skipped = profile.links.filter((l) => l.enabled && !safeUrl(l.url)).length
   const hidden = profile.links.filter((l) => !l.enabled).length
@@ -18,17 +18,17 @@ export function PublishDialog({ open, onClose, profile }: { open: boolean; onClo
 
   useEffect(() => {
     if (!open || tooLong) return
-    const id = window.setTimeout(() => {
-      if (!canvas.current) return
-      QRCode.toCanvas(canvas.current, url, { errorCorrectionLevel: url.length < 1200 ? 'M' : 'L', margin: 2, width: 464, color: { dark: '#111111', light: '#ffffff' } })
-        .then(() => {
-          // qrcode sets the CSS size to the pixel size; show it at half for a crisp 2× render
-          if (canvas.current) canvas.current.style.width = canvas.current.style.height = '232px'
-          setQrOk(true)
-        })
-        .catch(() => setQrOk(false))
-    }, 40)
-    return () => window.clearTimeout(id)
+    let live = true
+    QRCode.toDataURL(url, { errorCorrectionLevel: url.length < 1200 ? 'M' : 'L', margin: 2, width: 512, color: { dark: '#111111', light: '#ffffff' } })
+      .then((d) => {
+        if (!live) return
+        setQr(d)
+        setQrOk(true)
+      })
+      .catch(() => live && setQrOk(false))
+    return () => {
+      live = false
+    }
   }, [open, url, tooLong])
 
   const copy = async () => {
@@ -105,7 +105,7 @@ export function PublishDialog({ open, onClose, profile }: { open: boolean; onClo
           </div>
         ) : (
           <>
-            <canvas ref={canvas} width={464} height={464} style={{ width: 232, height: 232 }} className=" shrink-0 rounded-lg bg-white" role="img" aria-label="QR code for your page" />
+            {qr ? <img src={qr} alt="QR code for your page" width={232} height={232} className="h-[232px] w-[232px] shrink-0 rounded-lg bg-white" /> : <div className="h-[232px] w-[232px] shrink-0 animate-pulse rounded-lg bg-ink/10" />}
             <div className="text-sm">
               <p className="font-semibold">QR code</p>
               <p className="mt-1 leading-relaxed text-muted">Print it on a business card, a shop window or a product tag. It opens the same page as the link.</p>
