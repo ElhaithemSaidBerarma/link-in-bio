@@ -20,8 +20,12 @@ export function PublishDialog({ open, onClose, profile }: { open: boolean; onClo
     if (!open || tooLong) return
     const id = window.setTimeout(() => {
       if (!canvas.current) return
-      QRCode.toCanvas(canvas.current, url, { errorCorrectionLevel: url.length < 1200 ? 'M' : 'L', margin: 2, width: 232, color: { dark: '#111111', light: '#ffffff' } })
-        .then(() => setQrOk(true))
+      QRCode.toCanvas(canvas.current, url, { errorCorrectionLevel: url.length < 1200 ? 'M' : 'L', margin: 2, width: 464, color: { dark: '#111111', light: '#ffffff' } })
+        .then(() => {
+          // qrcode sets the CSS size to the pixel size; show it at half for a crisp 2× render
+          if (canvas.current) canvas.current.style.width = canvas.current.style.height = '232px'
+          setQrOk(true)
+        })
         .catch(() => setQrOk(false))
     }, 40)
     return () => window.clearTimeout(id)
@@ -101,7 +105,7 @@ export function PublishDialog({ open, onClose, profile }: { open: boolean; onClo
           </div>
         ) : (
           <>
-            <canvas ref={canvas} width={232} height={232} className="h-[232px] w-[232px] shrink-0 rounded-lg bg-white" role="img" aria-label="QR code for your page" />
+            <canvas ref={canvas} width={464} height={464} style={{ width: 232, height: 232 }} className=" shrink-0 rounded-lg bg-white" role="img" aria-label="QR code for your page" />
             <div className="text-sm">
               <p className="font-semibold">QR code</p>
               <p className="mt-1 leading-relaxed text-muted">Print it on a business card, a shop window or a product tag. It opens the same page as the link.</p>
